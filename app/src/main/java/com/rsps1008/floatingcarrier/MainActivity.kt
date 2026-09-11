@@ -123,9 +123,12 @@ class MainActivity : AppCompatActivity() {
         val opacityValueText = findViewById<TextView>(R.id.opacity_value_text)
         val closeActionGroup = findViewById<RadioGroup>(R.id.close_action_group)
         val widgetClickGroup = findViewById<RadioGroup>(R.id.widget_click_group)
+        val widgetClickOpenSelectedApp = findViewById<View>(R.id.widget_click_open_selected_app)
         val widgetTargetButton = findViewById<Button>(R.id.widget_target_app_button)
         val widgetShowCarrierNumberSwitch =
             findViewById<SwitchCompat>(R.id.widget_show_carrier_number_switch)
+        val widgetShowTargetAppIconSwitch =
+            findViewById<SwitchCompat>(R.id.widget_show_target_app_icon_switch)
         val startupActionGroup = findViewById<RadioGroup>(R.id.startup_action_group)
         val resetOverlayPromptButton = findViewById<Button>(R.id.reset_overlay_prompt_button)
         val privacyPolicyButton = findViewById<Button>(R.id.privacy_policy_button)
@@ -154,6 +157,11 @@ class MainActivity : AppCompatActivity() {
         )
         editTextVehicleNumber.setText(savedVehicleNumber?.removePrefix("/") ?: "")
         widgetShowCarrierNumberSwitch.isChecked = savedWidgetShowCarrierNumber
+        val savedWidgetShowTargetAppIcon = sharedPref.getBoolean(
+            CarrierPrefs.KEY_WIDGET_SHOW_TARGET_APP_ICON,
+            false
+        )
+        widgetShowTargetAppIconSwitch.isChecked = savedWidgetShowTargetAppIcon
         opacitySeekBar.progress = ((savedOpacity.coerceIn(50, 100) - 50) / 10)
         opacityValueText.text = "${savedOpacity.coerceIn(50, 100)}%"
         when (savedCloseAction) {
@@ -165,9 +173,20 @@ class MainActivity : AppCompatActivity() {
             CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_SELECTED_APP -> widgetClickGroup.check(R.id.widget_click_open_selected_app)
             else -> widgetClickGroup.check(R.id.widget_click_open_app)
         }
+        if (savedWidgetShowTargetAppIcon && savedWidgetClickAction == CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_SELECTED_APP) {
+            widgetClickGroup.check(R.id.widget_click_open_app)
+            sharedPref.edit()
+                .putString(
+                    CarrierPrefs.KEY_WIDGET_CLICK_ACTION,
+                    CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_FLOATING
+                )
+                .apply()
+        }
+        widgetClickOpenSelectedApp.visibility =
+            if (savedWidgetShowTargetAppIcon) View.GONE else View.VISIBLE
         updateWidgetTargetButton(widgetTargetButton, savedWidgetTargetPackage)
         widgetTargetButton.visibility =
-            if (savedWidgetClickAction == CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_SELECTED_APP) {
+            if (savedWidgetShowTargetAppIcon || savedWidgetClickAction == CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_SELECTED_APP) {
                 View.VISIBLE
             } else {
                 View.GONE
@@ -286,7 +305,7 @@ class MainActivity : AppCompatActivity() {
                 .apply()
             CarrierWidgetProvider.updateAllWidgets(this)
             widgetTargetButton.visibility =
-                if (selectedAction == CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_SELECTED_APP) {
+                if (widgetShowTargetAppIconSwitch.isChecked || selectedAction == CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_SELECTED_APP) {
                     View.VISIBLE
                 } else {
                     View.GONE
@@ -302,6 +321,23 @@ class MainActivity : AppCompatActivity() {
                 .putBoolean(CarrierPrefs.KEY_WIDGET_SHOW_CARRIER_NUMBER, isChecked)
                 .apply()
             CarrierWidgetProvider.updateAllWidgets(this)
+        }
+
+        widgetShowTargetAppIconSwitch.setOnCheckedChangeListener { _, isChecked ->
+            sharedPref.edit()
+                .putBoolean(CarrierPrefs.KEY_WIDGET_SHOW_TARGET_APP_ICON, isChecked)
+                .apply()
+            CarrierWidgetProvider.updateAllWidgets(this)
+            widgetClickOpenSelectedApp.visibility = if (isChecked) View.GONE else View.VISIBLE
+            if (isChecked && widgetClickGroup.checkedRadioButtonId == R.id.widget_click_open_selected_app) {
+                widgetClickGroup.check(R.id.widget_click_open_app)
+            }
+            widgetTargetButton.visibility =
+                if (isChecked || widgetClickGroup.checkedRadioButtonId == R.id.widget_click_open_selected_app) {
+                    View.VISIBLE
+                } else {
+                    View.GONE
+                }
         }
 
         startupActionGroup.setOnCheckedChangeListener { _, checkedId ->

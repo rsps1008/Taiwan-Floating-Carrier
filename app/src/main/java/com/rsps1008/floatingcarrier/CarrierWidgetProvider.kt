@@ -6,6 +6,9 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
@@ -39,6 +42,25 @@ class CarrierWidgetProvider : AppWidgetProvider() {
             val showCarrierNumber = sharedPref.getBoolean(
                 CarrierPrefs.KEY_WIDGET_SHOW_CARRIER_NUMBER,
                 true
+            )
+            val showTargetAppIcon = sharedPref.getBoolean(
+                CarrierPrefs.KEY_WIDGET_SHOW_TARGET_APP_ICON,
+                false
+            )
+            val targetPackage = sharedPref.getString(CarrierPrefs.KEY_WIDGET_TARGET_PACKAGE, null)
+            val targetIntent = targetPackage?.let { context.packageManager.getLaunchIntentForPackage(it) }
+            val targetIcon = if (showTargetAppIcon && targetPackage != null && targetIntent != null) {
+                runCatching { context.packageManager.getApplicationIcon(targetPackage) }
+                    .getOrNull()
+            } else {
+                null
+            }
+            if (targetIcon != null) {
+                views.setImageViewBitmap(R.id.widget_target_app_icon, drawableToBitmap(targetIcon))
+            }
+            views.setViewVisibility(
+                R.id.widget_target_app_icon,
+                if (targetIcon != null) android.view.View.VISIBLE else android.view.View.GONE
             )
             val density = context.resources.displayMetrics.density
             val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH).takeIf { it > 0 }
@@ -87,8 +109,6 @@ class CarrierWidgetProvider : AppWidgetProvider() {
                         )
                     }
                     CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_SELECTED_APP -> {
-                        val targetPackage = sharedPref.getString(CarrierPrefs.KEY_WIDGET_TARGET_PACKAGE, null)
-                        val targetIntent = targetPackage?.let { context.packageManager.getLaunchIntentForPackage(it) }
                         if (targetIntent != null) {
                             targetIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             PendingIntent.getActivity(
@@ -107,10 +127,16 @@ class CarrierWidgetProvider : AppWidgetProvider() {
                 }
             }
 
-            views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+            views.setOnClickPendingIntent(R.id.widget_content, pendingIntent)
             views.setOnClickPendingIntent(R.id.widget_barcode_image, pendingIntent)
             views.setOnClickPendingIntent(R.id.widget_barcode_text, pendingIntent)
             views.setOnClickPendingIntent(R.id.widget_empty_hint, pendingIntent)
+            if (targetIcon != null && targetIntent != null) {
+                views.setOnClickPendingIntent(
+                    R.id.widget_target_app_icon,
+                    createOpenTargetAppPendingIntent(context, targetIntent)
+                )
+            }
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
@@ -138,6 +164,26 @@ class CarrierWidgetProvider : AppWidgetProvider() {
                 mainIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
+        }
+
+        private fun createOpenTargetAppPendingIntent(context: Context, targetIntent: Intent): PendingIntent {
+            targetIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            return PendingIntent.getActivity(
+                context,
+                4,
+                targetIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        private fun drawableToBitmap(drawable: Drawable): Bitmap {
+            val width = drawable.intrinsicWidth.coerceAtLeast(1)
+            val height = drawable.intrinsicHeight.coerceAtLeast(1)
+            return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bitmap ->
+                val canvas = Canvas(bitmap)
+                drawable.setBounds(0, 0, canvas.width, canvas.height)
+                drawable.draw(canvas)
+            }
         }
 
     }

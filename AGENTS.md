@@ -10,7 +10,8 @@
   - 設定頁提供隱私權政策入口，交由系統瀏覽器開啟專案網站
   - 透過主畫面調整載具號碼、透明度、關閉行為與 widget 點擊行為
   - 可設定非第一次從桌面開啟 APP 時，直接顯示漂浮載具或顯示設定頁面
-    - widget 點擊可直接開啟漂浮視窗、複製載具號碼，或開啟使用者選定的其他 App，不再導向主畫面
+  - widget 點擊可直接開啟漂浮視窗、複製載具號碼，或開啟使用者選定的其他 App，不再導向主畫面
+     - 可選擇在 widget 左側顯示使用者指定的 App 圖示；圖示點擊會獨立開啟該 App，條碼與文字區域則維持另外設定的點擊行為
      - 複製載具號碼只會寫入剪貼簿並透過獨立的透明 Activity 顯示 Toast，完成後回到桌面，不會開啟可見的主畫面
      - Android 13+ 的通知權限只影響前景服務通知，不影響 widget 複製的 Toast 回饋
 
@@ -24,7 +25,7 @@
 - `app/src/main/java/com/rsps1008/floatingcarrier/CarrierBarcodeGenerator.kt`
   - 載具條碼生成邏輯
 - `app/src/main/java/com/rsps1008/floatingcarrier/CarrierWidgetProvider.kt`
-  - App Widget 更新、點擊行為、指定 App 開啟、複製載具號碼
+  - App Widget 更新、左側指定 App 圖示與獨立點擊行為、指定 App 開啟、複製載具號碼
 - `app/src/main/AndroidManifest.xml`
   - 權限、Activity、Service、Widget 註冊
 - `app/src/main/res/`
