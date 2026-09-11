@@ -67,39 +67,43 @@ class CarrierWidgetProvider : AppWidgetProvider() {
                 if (hasVehicleNumber) android.view.View.GONE else android.view.View.VISIBLE
             )
 
-            val clickAction = sharedPref.getString(
-                CarrierPrefs.KEY_WIDGET_CLICK_ACTION,
-                CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_FLOATING
-            )
-            val pendingIntent = when (clickAction) {
-                CarrierPrefs.VALUE_WIDGET_CLICK_COPY_CARRIER -> {
-                    val copyIntent = Intent(context, WidgetCopyActivity::class.java).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
-                    }
-                    PendingIntent.getActivity(
-                        context,
-                        1,
-                        copyIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                    )
-                }
-                CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_SELECTED_APP -> {
-                    val targetPackage = sharedPref.getString(CarrierPrefs.KEY_WIDGET_TARGET_PACKAGE, null)
-                    val targetIntent = targetPackage?.let { context.packageManager.getLaunchIntentForPackage(it) }
-                    if (targetIntent != null) {
-                        targetIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val pendingIntent = if (!hasVehicleNumber) {
+                createOpenMainPendingIntent(context)
+            } else {
+                val clickAction = sharedPref.getString(
+                    CarrierPrefs.KEY_WIDGET_CLICK_ACTION,
+                    CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_FLOATING
+                )
+                when (clickAction) {
+                    CarrierPrefs.VALUE_WIDGET_CLICK_COPY_CARRIER -> {
+                        val copyIntent = Intent(context, WidgetCopyActivity::class.java).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+                        }
                         PendingIntent.getActivity(
                             context,
-                            2,
-                            targetIntent,
+                            1,
+                            copyIntent,
                             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                         )
-                    } else {
+                    }
+                    CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_SELECTED_APP -> {
+                        val targetPackage = sharedPref.getString(CarrierPrefs.KEY_WIDGET_TARGET_PACKAGE, null)
+                        val targetIntent = targetPackage?.let { context.packageManager.getLaunchIntentForPackage(it) }
+                        if (targetIntent != null) {
+                            targetIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            PendingIntent.getActivity(
+                                context,
+                                2,
+                                targetIntent,
+                                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                            )
+                        } else {
+                            createShowFloatingPendingIntent(context)
+                        }
+                    }
+                    else -> {
                         createShowFloatingPendingIntent(context)
                     }
-                }
-                else -> {
-                    createShowFloatingPendingIntent(context)
                 }
             }
 
@@ -119,6 +123,19 @@ class CarrierWidgetProvider : AppWidgetProvider() {
                 context,
                 0,
                 showFloatingIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        private fun createOpenMainPendingIntent(context: Context): PendingIntent {
+            val mainIntent = Intent(context, MainActivity::class.java).apply {
+                putExtra("showUI", true)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            }
+            return PendingIntent.getActivity(
+                context,
+                3,
+                mainIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
         }
