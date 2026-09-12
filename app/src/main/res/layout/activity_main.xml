@@ -97,5 +97,14 @@
                 <com.google.android.material.button.MaterialButton android:id="@+id/privacy_policy_button" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="12dp" android:text="@string/privacy_policy_button" android:textAllCaps="false" android:textColor="@color/brand_primary" app:backgroundTint="@color/surface_card_alt" app:cornerRadius="12dp" app:strokeWidth="0dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:id="@+id/current_version_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

@@ -133,6 +133,11 @@ class MainActivity : AppCompatActivity() {
         val resetOverlayPromptButton = findViewById<Button>(R.id.reset_overlay_prompt_button)
         val privacyPolicyButton = findViewById<Button>(R.id.privacy_policy_button)
         val startButton = findViewById<Button>(R.id.start_service_button)
+        findViewById<TextView>(R.id.current_version_text).text =
+            getString(
+                R.string.current_version,
+                packageManager.getPackageInfo(packageName, 0).versionName
+            )
         val savedVehicleNumber = sharedPref.getString("vehicleNumber", "")
         val savedOpacity = sharedPref.getInt("expandedOpacity", 100)
         val savedCloseAction = sharedPref.getString(
