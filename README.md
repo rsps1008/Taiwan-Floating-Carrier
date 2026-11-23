@@ -31,7 +31,8 @@ App 不需要網路、定位、相機、麥克風、聯絡人或電話等權限�
 ## 技術架構
 
 - Kotlin、Android Views/XML、AndroidX AppCompat、Material Components
-- Android API 28 以上；compileSdk 35、targetSdk 35
+- Android API 26 以上；compileSdk 36、targetSdk 36
+- JDK 21、Gradle Wrapper 9.6.1、AGP 9.4.1（內建 Kotlin，KGP / stdlib 2.4.20）
 - SharedPreferences 儲存載具號碼、浮窗位置、透明度與使用者偏好
 - ZXing Core 與 JourneyApps ZXing Android Embedded 產生條碼
 
@@ -42,6 +43,7 @@ App 不需要網路、定位、相機、麥克風、聯絡人或電話等權限�
 Windows PowerShell：
 
 ```powershell
+$env:JAVA_HOME='C:\Program Files\Java\jdk-21.0.11'
 .\gradlew.bat assembleDebug
 .\gradlew.bat installDebug
 ```

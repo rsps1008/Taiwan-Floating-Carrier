@@ -50,7 +50,12 @@
   - 指定 widget 點擊 App 的清單應保有名稱／套件名稱搜尋，避免使用者只能逐項滑動。
 
 ## 驗證方式
+- 建置使用 JDK 21（Windows：`C:\Program Files\Java\jdk-21.0.11`）、Gradle Wrapper 9.6.1 與 AGP 9.4.1。
+- 使用 AGP 內建 Kotlin，根目錄 `build.gradle` 的 buildscript 將 KGP 指定為 2.4.20，與 app 的 stdlib 版本一致；不要再套用 `kotlin-android`。
+- Java/Kotlin JVM target 為 21；compileSdk / targetSdk 為 36，minSdk 為 26。`core-ktx` 使用 1.17.0，以維持 compileSdk 36 相容性。
+- UI 使用 View/XML，未使用 Compose，不啟用 Compose build feature 或 compiler plugin。
 - 主要驗證命令：
+  - `$env:JAVA_HOME='C:\Program Files\Java\jdk-21.0.11'`
   - `.\gradlew.bat assembleDebug`
 - 若修改 Kotlin/Android 核心邏輯，建議再確認：
   - 專案可正常編譯
