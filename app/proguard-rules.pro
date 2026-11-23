@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+# Shrink unused code while preserving names and disabling optimizer rewrites.
+-dontobfuscate
+-dontoptimize

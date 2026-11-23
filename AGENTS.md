@@ -50,6 +50,9 @@
   - 指定 widget 點擊 App 的清單應保有名稱／套件名稱搜尋，避免使用者只能逐項滑動。
 
 ## 驗證方式
+- 設定頁使用 AndroidX 無邊框視窗，Android 14 以下設定透明系統列，內容避開系統列、螢幕缺口與輸入法。
+- 載具條碼使用 ZXing core 產生；加入掃描套件時須檢查合併後的 Manifest 是否引入方向限制。
+- 發行版僅啟用 R8 程式碼與資源縮減，保留原名稱並停用額外程式碼最佳化，使用 `.\gradlew.bat bundleRelease` 驗證。
 - 建置使用 JDK 21（Windows：`C:\Program Files\Java\jdk-21.0.11`）、Gradle Wrapper 9.6.1 與 AGP 9.4.1。
 - 使用 AGP 內建 Kotlin，根目錄 `build.gradle` 的 buildscript 將 KGP 指定為 2.4.20，與 app 的 stdlib 版本一致；不要再套用 `kotlin-android`。
 - Java/Kotlin JVM target 為 21；compileSdk / targetSdk 為 36，minSdk 為 26。`core-ktx` 使用 1.17.0，以維持 compileSdk 36 相容性。

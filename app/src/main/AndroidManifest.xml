@@ -20,7 +20,7 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
-        <activity android:name="com.rsps1008.floatingcarrier.MainActivity" android:theme="@style/TransparentTheme" android:exported="true">
+        <activity android:name="com.rsps1008.floatingcarrier.MainActivity" android:windowSoftInputMode="adjustResize" android:theme="@style/TransparentTheme" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
