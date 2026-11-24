@@ -26,7 +26,7 @@
 - `FOREGROUND_SERVICE` 與 `FOREGROUND_SERVICE_SPECIAL_USE`：維持浮窗服務運作。
 - `POST_NOTIFICATIONS`：Android 13 以上用於顯示前景服務通知；拒絕後不影響核心條碼功能。
 
-App 不需要網路、定位、相機、麥克風、聯絡人或電話等權限。詳細內容請參閱[隱私政策](PRIVACY_POLICY.md)或[網站上的隱私政策](https://TaiwanFloatingCarrier.rsps1008.ru/privacy-policy/)。
+App 不需要網路、定位、相機、麥克風、聯絡人或電話等權限。詳細內容請參閱[隱私政策](PRIVACY_POLICY.md)或[網站上的隱私政策](https://rsps1008.github.io/Taiwan-Floating-Carrier/privacy-policy/)。
 
 ## 技術架構
 
@@ -54,6 +54,6 @@ $env:JAVA_HOME='C:\Program Files\Java\jdk-21.0.11'
 
 ## 相關連結
 
-- [專案網站](https://TaiwanFloatingCarrier.rsps1008.ru/)
+- [專案網站](https://rsps1008.github.io/Taiwan-Floating-Carrier/)
 - [隱私政策](./PRIVACY_POLICY.md)
 - [GitHub Issues](https://github.com/rsps1008/Taiwan-Vehicle-Barcode-Floating/issues)

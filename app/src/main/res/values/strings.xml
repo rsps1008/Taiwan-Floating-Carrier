@@ -58,6 +58,6 @@
     <string name="privacy_policy_label">隱私權政策</string>
     <string name="privacy_policy_hint">了解本 App 如何處理你的資料與權限。</string>
     <string name="privacy_policy_button">查看隱私權政策</string>
-    <string name="privacy_policy_url">https://taiwanfloatingcarrier.rsps1008.ru/privacy-policy/</string>
+    <string name="privacy_policy_url">https://rsps1008.github.io/Taiwan-Floating-Carrier/privacy-policy/</string>
     <string name="current_version">目前版本 %1$s</string>
 </resources>
