@@ -6,7 +6,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.pm.ResolveInfo
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -16,9 +15,6 @@ import android.provider.Settings
 import android.text.Editable
 import android.text.TextWatcher
 import android.widget.Button
-import android.widget.ArrayAdapter
-import android.widget.EditText
-import android.widget.ListView
 import android.widget.RadioGroup
 import android.widget.SeekBar
 import androidx.appcompat.widget.SwitchCompat
@@ -37,13 +33,8 @@ import com.google.android.material.textfield.TextInputEditText
 
 class MainActivity : AppCompatActivity() {
 
-    private data class LauncherApp(
-        val packageName: String,
-        val label: String,
-        val icon: android.graphics.drawable.Drawable
-    )
-
     companion object {
+        const val ACTION_OPEN_SETTINGS = "com.rsps1008.floatingcarrier.action.OPEN_SETTINGS"
         private const val EXTRA_SHOW_SETTINGS = "showUI"
     }
 
@@ -53,12 +44,33 @@ class MainActivity : AppCompatActivity() {
     private var vehicleApplyRunnable: Runnable? = null
     private var opacityApplyRunnable: Runnable? = null
     private var pendingOverlayPrompt = false
+    private var isUpdatingPhotoTapUi = false
+
+    override fun onResume() {
+        super.onResume()
+        val entry = findViewById<Button>(R.id.widget_photo_editor_button) ?: return
+        val settings = WidgetPhotoStore.settings(this)
+        val count = settings.photos.count { WidgetPhotoImages.exists(this, it.id) }
+        val summary = when {
+            !settings.visible || count == 0 -> getString(R.string.widget_photo_plain)
+            settings.rotating && count > 1 -> {
+                val index = WidgetPhotoSettings.intervals.indexOf(settings.minutes)
+                getString(R.string.widget_photo_slideshow_summary, count,
+                    resources.getStringArray(R.array.widget_photo_intervals)[index])
+            }
+            else -> getString(R.string.widget_photo_single)
+        }
+        entry.text = getString(R.string.widget_photo_entry, getString(R.string.widget_photo_editor_title), summary)
+        refreshWidgetPhotoTapControls(settings)
+        refreshOverlayPermissionUi()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val hasOverlayPermission = Settings.canDrawOverlays(this)
         val sharedPref = getSharedPreferences(CarrierPrefs.PREF_FILE, Context.MODE_PRIVATE)
-        val shouldShowSettings = intent.getBooleanExtra(EXTRA_SHOW_SETTINGS, false)
+        val shouldShowSettings = intent.action == ACTION_OPEN_SETTINGS ||
+            intent.getBooleanExtra(EXTRA_SHOW_SETTINGS, false)
         val isFirstLaunch = !sharedPref.getBoolean(CarrierPrefs.KEY_HAS_OPENED_APP, false)
         sharedPref.edit().putBoolean(CarrierPrefs.KEY_HAS_OPENED_APP, true).apply()
         requestNotificationPermissionIfNeeded()
@@ -129,7 +141,6 @@ class MainActivity : AppCompatActivity() {
         val vehicleHintText = findViewById<TextView>(R.id.vehicle_number_hint_text)
         val opacitySeekBar = findViewById<SeekBar>(R.id.opacity_seekbar)
         val opacityValueText = findViewById<TextView>(R.id.opacity_value_text)
-        val closeActionGroup = findViewById<RadioGroup>(R.id.close_action_group)
         val widgetClickGroup = findViewById<RadioGroup>(R.id.widget_click_group)
         val widgetClickOpenSelectedApp = findViewById<View>(R.id.widget_click_open_selected_app)
         val widgetTargetButton = findViewById<Button>(R.id.widget_target_app_button)
@@ -139,6 +150,7 @@ class MainActivity : AppCompatActivity() {
             findViewById<SwitchCompat>(R.id.widget_show_target_app_icon_switch)
         val startupActionGroup = findViewById<RadioGroup>(R.id.startup_action_group)
         val resetOverlayPromptButton = findViewById<Button>(R.id.reset_overlay_prompt_button)
+        val notificationPermissionButton = findViewById<Button>(R.id.notification_permission_button)
         val privacyPolicyButton = findViewById<Button>(R.id.privacy_policy_button)
         val startButton = findViewById<Button>(R.id.start_service_button)
         findViewById<TextView>(R.id.current_version_text).text =
@@ -148,10 +160,6 @@ class MainActivity : AppCompatActivity() {
             )
         val savedVehicleNumber = sharedPref.getString("vehicleNumber", "")
         val savedOpacity = sharedPref.getInt("expandedOpacity", 100)
-        val savedCloseAction = sharedPref.getString(
-            FloatingViewService.PREF_KEY_CLOSE_ACTION,
-            FloatingViewService.PREF_VALUE_CLOSE_FLOATING
-        )
         val savedWidgetClickAction = sharedPref.getString(
             CarrierPrefs.KEY_WIDGET_CLICK_ACTION,
             CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_FLOATING
@@ -177,10 +185,6 @@ class MainActivity : AppCompatActivity() {
         widgetShowTargetAppIconSwitch.isChecked = savedWidgetShowTargetAppIcon
         opacitySeekBar.progress = ((savedOpacity.coerceIn(50, 100) - 50) / 10)
         opacityValueText.text = "${savedOpacity.coerceIn(50, 100)}%"
-        when (savedCloseAction) {
-            FloatingViewService.PREF_VALUE_CLOSE_APP -> closeActionGroup.check(R.id.close_action_close_app)
-            else -> closeActionGroup.check(R.id.close_action_close_floating)
-        }
         when (savedWidgetClickAction) {
             CarrierPrefs.VALUE_WIDGET_CLICK_COPY_CARRIER -> widgetClickGroup.check(R.id.widget_click_copy_carrier)
             CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_SELECTED_APP -> widgetClickGroup.check(R.id.widget_click_open_selected_app)
@@ -297,16 +301,6 @@ class MainActivity : AppCompatActivity() {
             override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
         })
 
-        closeActionGroup.setOnCheckedChangeListener { _, checkedId ->
-            val selectedAction = when (checkedId) {
-                R.id.close_action_close_app -> FloatingViewService.PREF_VALUE_CLOSE_APP
-                else -> FloatingViewService.PREF_VALUE_CLOSE_FLOATING
-            }
-            sharedPref.edit()
-                .putString(FloatingViewService.PREF_KEY_CLOSE_ACTION, selectedAction)
-                .commit()
-        }
-
         widgetClickGroup.setOnCheckedChangeListener { _, checkedId ->
             val selectedAction = when (checkedId) {
                 R.id.widget_click_copy_carrier -> CarrierPrefs.VALUE_WIDGET_CLICK_COPY_CARRIER
@@ -326,7 +320,43 @@ class MainActivity : AppCompatActivity() {
         }
 
         widgetTargetButton.setOnClickListener {
-            showLauncherAppPicker(sharedPref, widgetTargetButton)
+            showWidgetLauncherPicker { packageName ->
+                sharedPref.edit().putString(CarrierPrefs.KEY_WIDGET_TARGET_PACKAGE, packageName).apply()
+                updateWidgetTargetButton(widgetTargetButton, packageName)
+                CarrierWidgetProvider.updateAllWidgets(this)
+            }
+        }
+        val widgetPhotoTapGroup = findViewById<RadioGroup>(R.id.widget_photo_tap_group)
+        val widgetPhotoTargetButton = findViewById<Button>(R.id.widget_photo_target_app_button)
+        refreshWidgetPhotoTapControls(WidgetPhotoStore.settings(this))
+        widgetPhotoTapGroup.setOnCheckedChangeListener { _, checkedId ->
+            if (isUpdatingPhotoTapUi) return@setOnCheckedChangeListener
+            val selectedTap = when (checkedId) {
+                R.id.widget_photo_tap_next -> PhotoTap.NEXT
+                R.id.widget_photo_tap_floating -> PhotoTap.FLOATING
+                R.id.widget_photo_tap_copy -> PhotoTap.COPY
+                R.id.widget_photo_tap_selected_app -> PhotoTap.APP
+                R.id.widget_photo_tap_none -> PhotoTap.NONE
+                else -> PhotoTap.AUTO
+            }
+            val current = WidgetPhotoStore.settings(this)
+            val updated = current.copy(tap = selectedTap)
+            WidgetPhotoStore.save(this, updated, WidgetPhotoStore.current(this))
+            CarrierWidgetProvider.updateAllWidgets(this)
+            widgetPhotoTargetButton.visibility =
+                if (selectedTap == PhotoTap.APP) View.VISIBLE else View.GONE
+        }
+        widgetPhotoTargetButton.setOnClickListener {
+            showWidgetLauncherPicker { packageName ->
+                val current = WidgetPhotoStore.settings(this)
+                val updated = current.copy(targetPackage = packageName)
+                WidgetPhotoStore.save(this, updated, WidgetPhotoStore.current(this))
+                updateWidgetTargetButton(widgetPhotoTargetButton, packageName)
+                CarrierWidgetProvider.updateAllWidgets(this)
+            }
+        }
+        findViewById<Button>(R.id.widget_photo_editor_button).setOnClickListener {
+            startActivity(Intent(this, WidgetPhotoActivity::class.java))
         }
 
         widgetShowCarrierNumberSwitch.setOnCheckedChangeListener { _, isChecked ->
@@ -363,6 +393,7 @@ class MainActivity : AppCompatActivity() {
                 .apply()
         }
 
+        refreshOverlayPermissionUi()
         resetOverlayPromptButton.setOnClickListener {
             sharedPref.edit()
                 .putBoolean(CarrierPrefs.KEY_OVERLAY_PROMPT_SUPPRESSED, false)
@@ -371,6 +402,12 @@ class MainActivity : AppCompatActivity() {
             if (pendingOverlayPrompt) {
                 showOverlayPermissionPrompt(sharedPref)
             }
+        }
+        notificationPermissionButton.setOnClickListener {
+            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+            }
+            startActivity(intent)
         }
 
         privacyPolicyButton.setOnClickListener {
@@ -463,97 +500,83 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun hasNotificationPermission(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(
+                this,
+                android.Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+    private fun refreshOverlayPermissionUi() {
+        val hasOverlayPermission = Settings.canDrawOverlays(this)
+        val hasNotificationPermission = hasNotificationPermission()
+        findViewById<View>(R.id.overlay_prompt_section)?.visibility =
+            if (hasOverlayPermission && hasNotificationPermission) View.GONE else View.VISIBLE
+        findViewById<Button>(R.id.reset_overlay_prompt_button)?.visibility =
+            if (hasOverlayPermission) View.GONE else View.VISIBLE
+        findViewById<Button>(R.id.notification_permission_button)?.visibility =
+            if (hasNotificationPermission) View.GONE else View.VISIBLE
+        findViewById<TextView>(R.id.overlay_prompt_section_hint)?.text = when {
+            !hasOverlayPermission && !hasNotificationPermission ->
+                getString(R.string.both_permissions_section_hint)
+            !hasNotificationPermission ->
+                getString(R.string.notification_permission_section_hint)
+            else ->
+                getString(R.string.overlay_prompt_section_hint)
+        }
+        findViewById<Button>(R.id.start_service_button)?.text = if (hasOverlayPermission) {
+            getString(R.string.start_floating_button)
+        } else {
+            getString(R.string.request_overlay_settings_button)
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_CODE_NOTIFICATION_PERMISSION) {
+            refreshOverlayPermissionUi()
+        }
+    }
+
+    private fun refreshWidgetPhotoTapControls(settings: WidgetPhotoSettings) {
+        val tapGroup = findViewById<RadioGroup>(R.id.widget_photo_tap_group) ?: return
+        val autoButton = findViewById<android.widget.RadioButton>(R.id.widget_photo_tap_auto)
+        val nextButton = findViewById<View>(R.id.widget_photo_tap_next)
+        val targetButton = findViewById<Button>(R.id.widget_photo_target_app_button)
+        autoButton.text = getString(
+            if (settings.rotating) R.string.widget_photo_tap_auto_next
+            else R.string.widget_photo_tap_auto_carrier
+        )
+        val hasMultiplePhotos = settings.photos.size > 1
+        nextButton.visibility = if (hasMultiplePhotos) View.VISIBLE else View.GONE
+        val effectiveTap = if (!hasMultiplePhotos && settings.tap == PhotoTap.NEXT) {
+            PhotoTap.AUTO
+        } else {
+            settings.tap
+        }
+        isUpdatingPhotoTapUi = true
+        when (effectiveTap) {
+            PhotoTap.NEXT -> tapGroup.check(R.id.widget_photo_tap_next)
+            PhotoTap.FLOATING -> tapGroup.check(R.id.widget_photo_tap_floating)
+            PhotoTap.COPY -> tapGroup.check(R.id.widget_photo_tap_copy)
+            PhotoTap.APP -> tapGroup.check(R.id.widget_photo_tap_selected_app)
+            PhotoTap.NONE -> tapGroup.check(R.id.widget_photo_tap_none)
+            PhotoTap.AUTO -> tapGroup.check(R.id.widget_photo_tap_auto)
+        }
+        isUpdatingPhotoTapUi = false
+        updateWidgetTargetButton(targetButton, settings.targetPackage)
+        targetButton.visibility = if (effectiveTap == PhotoTap.APP) View.VISIBLE else View.GONE
+    }
+
     private fun updateWidgetTargetButton(button: Button, packageName: String?) {
         val selectedApp =
-            packageName?.let { findLauncherApps().firstOrNull { app -> app.packageName == it } }
+            packageName?.let { widgetLauncherApps().firstOrNull { app -> app.packageName == it } }
         button.text = selectedApp?.let { getString(R.string.widget_target_app_selected, it.label) }
             ?: getString(R.string.widget_target_app_choose)
-    }
-
-    private fun showLauncherAppPicker(
-        sharedPref: android.content.SharedPreferences,
-        targetButton: Button
-    ) {
-        val apps = findLauncherApps()
-        if (apps.isEmpty()) {
-            return
-        }
-
-        val dialogView = layoutInflater.inflate(R.layout.dialog_widget_target_app_picker, null)
-        val searchInput = dialogView.findViewById<EditText>(R.id.widget_target_app_search_input)
-        val appList = dialogView.findViewById<ListView>(R.id.widget_target_app_list)
-        val filteredApps = apps.toMutableList()
-        val adapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_list_item_1,
-            filteredApps.map { it.label }.toMutableList()
-        )
-        appList.adapter = adapter
-
-        fun filterApps(query: String) {
-            val normalizedQuery = query.trim().lowercase()
-            filteredApps.clear()
-            filteredApps += if (normalizedQuery.isEmpty()) {
-                apps
-            } else {
-                apps.filter { app ->
-                    app.label.lowercase().contains(normalizedQuery) ||
-                            app.packageName.lowercase().contains(normalizedQuery)
-                }
-            }
-            adapter.clear()
-            adapter.addAll(filteredApps.map { it.label })
-            adapter.notifyDataSetChanged()
-        }
-
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(getString(R.string.widget_target_app_dialog_title))
-            .setView(dialogView)
-            .setNegativeButton(getString(R.string.overlay_prompt_cancel), null)
-            .create()
-
-        appList.setOnItemClickListener { _, _, position, _ ->
-            val selectedApp = filteredApps[position]
-            sharedPref.edit()
-                .putString(CarrierPrefs.KEY_WIDGET_TARGET_PACKAGE, selectedApp.packageName)
-                .apply()
-            updateWidgetTargetButton(targetButton, selectedApp.packageName)
-            CarrierWidgetProvider.updateAllWidgets(this)
-            dialog.dismiss()
-        }
-
-        searchInput.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) =
-                Unit
-
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
-
-            override fun afterTextChanged(s: Editable?) {
-                filterApps(s?.toString().orEmpty())
-            }
-        })
-        dialog.show()
-    }
-
-    @Suppress("DEPRECATION")
-    private fun findLauncherApps(): List<LauncherApp> {
-        val launcherIntent = Intent(Intent.ACTION_MAIN).apply {
-            addCategory(Intent.CATEGORY_LAUNCHER)
-        }
-        return packageManager.queryIntentActivities(launcherIntent, PackageManager.MATCH_ALL)
-            .asSequence()
-            .mapNotNull { resolveInfo: ResolveInfo ->
-                val activityInfo = resolveInfo.activityInfo ?: return@mapNotNull null
-                val packageName = activityInfo.packageName ?: return@mapNotNull null
-                LauncherApp(
-                    packageName = packageName,
-                    label = resolveInfo.loadLabel(packageManager).toString(),
-                    icon = resolveInfo.loadIcon(packageManager)
-                )
-            }
-            .distinctBy { it.packageName }
-            .sortedBy { it.label.lowercase() }
-            .toList()
     }
 
     private fun isFloatingServiceRunning(): Boolean = AppRuntimeState.isFloatingServiceRunning

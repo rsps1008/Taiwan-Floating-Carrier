@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="open_settings"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_settings"
+        android:shortcutShortLabel="@string/shortcut_open_settings_short"
+        android:shortcutLongLabel="@string/shortcut_open_settings_long">
+        <intent
+            android:action="com.rsps1008.floatingcarrier.action.OPEN_SETTINGS"
+            android:targetPackage="com.rsps1008.floatingcarrier"
+            android:targetClass="com.rsps1008.floatingcarrier.MainActivity">
+            <extra android:name="showUI" android:value="true" />
+        </intent>
+    </shortcut>
+</shortcuts>

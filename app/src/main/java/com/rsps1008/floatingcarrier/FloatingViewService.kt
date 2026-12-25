@@ -22,9 +22,6 @@ class FloatingViewService : Service() {
     companion object {
         const val ACTION_SHOW_FLOATING_VIEW = "com.rsps1008.floatingcarrier.action.SHOW_FLOATING_VIEW"
         const val ACTION_UPDATE_SETTINGS = "com.rsps1008.floatingcarrier.action.UPDATE_SETTINGS"
-        const val PREF_KEY_CLOSE_ACTION = "closeAction"
-        const val PREF_VALUE_CLOSE_FLOATING = "close_floating"
-        const val PREF_VALUE_CLOSE_APP = "close_app"
     }
 
     private var windowManager: WindowManager? = null
@@ -244,11 +241,7 @@ class FloatingViewService : Service() {
         // 關閉按鈕事件
         val closeBtn = floatingView?.findViewById<ImageView>(R.id.close_btn)
         closeBtn?.setOnClickListener {
-            val closeAction = sharedPref.getString(PREF_KEY_CLOSE_ACTION, PREF_VALUE_CLOSE_FLOATING)
             stopSelf()
-            if (closeAction == PREF_VALUE_CLOSE_APP) {
-                android.os.Process.killProcess(android.os.Process.myPid())
-            }
         }
 
         // 設定按鈕（板手 icon）的點擊事件，並傳入 showUI=true 以顯示設定介面

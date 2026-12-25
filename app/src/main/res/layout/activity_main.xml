@@ -61,12 +61,6 @@
                     <RadioButton android:id="@+id/startup_action_open_settings" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/startup_action_open_settings" android:textColor="@color/text_primary" />
                     <RadioButton android:id="@+id/startup_action_open_floating" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/startup_action_open_floating" android:textColor="@color/text_primary" />
                 </RadioGroup>
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:background="@color/surface_outline" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/close_action_label" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
-                <RadioGroup android:id="@+id/close_action_group" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="vertical">
-                    <RadioButton android:id="@+id/close_action_close_floating" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/close_action_close_floating" android:textColor="@color/text_primary" />
-                    <RadioButton android:id="@+id/close_action_close_app" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/close_action_close_app" android:textColor="@color/text_primary" />
-                </RadioGroup>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -74,6 +68,16 @@
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_click_label" android:textColor="@color/text_primary" android:textSize="16sp" android:textStyle="bold" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/widget_click_hint" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/widget_photo_editor_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/widget_photo_editor_title"
+                    android:textColor="@color/brand_primary"
+                    app:backgroundTint="@color/surface_card_alt"
+                    app:cornerRadius="12dp" />
                 <androidx.appcompat.widget.SwitchCompat android:id="@+id/widget_show_carrier_number_switch" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/widget_show_carrier_number" android:textColor="@color/text_primary" android:textSize="14sp" />
                 <androidx.appcompat.widget.SwitchCompat android:id="@+id/widget_show_target_app_icon_switch" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/widget_show_target_app_icon" android:textColor="@color/text_primary" android:textSize="14sp" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/widget_tap_action_label" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
@@ -83,16 +87,30 @@
                     <RadioButton android:id="@+id/widget_click_copy_carrier" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_click_copy_carrier" android:textColor="@color/text_primary" />
                 </RadioGroup>
                 <com.google.android.material.button.MaterialButton android:id="@+id/widget_target_app_button" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="8dp" android:text="@string/widget_target_app_choose" android:textAllCaps="false" android:textColor="@color/brand_primary" app:backgroundTint="@color/surface_card_alt" app:cornerRadius="12dp" app:strokeWidth="0dp" />
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="12dp" android:background="@color/surface_outline" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/widget_photo_tap_label" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
+                <RadioGroup android:id="@+id/widget_photo_tap_group" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="vertical">
+                    <RadioButton android:id="@+id/widget_photo_tap_auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_photo_tap_auto" android:textColor="@color/text_primary" />
+                    <RadioButton android:id="@+id/widget_photo_tap_next" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_photo_tap_next" android:textColor="@color/text_primary" />
+                    <RadioButton android:id="@+id/widget_photo_tap_floating" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_click_open_app" android:textColor="@color/text_primary" />
+                    <RadioButton android:id="@+id/widget_photo_tap_copy" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_click_copy_carrier" android:textColor="@color/text_primary" />
+                    <RadioButton android:id="@+id/widget_photo_tap_selected_app" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_click_open_selected_app" android:textColor="@color/text_primary" />
+                    <RadioButton android:id="@+id/widget_photo_tap_none" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_photo_tap_none" android:textColor="@color/text_primary" />
+                </RadioGroup>
+                <com.google.android.material.button.MaterialButton android:id="@+id/widget_photo_target_app_button" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="8dp" android:text="@string/widget_target_app_choose" android:textAllCaps="false" android:textColor="@color/brand_primary" app:backgroundTint="@color/surface_card_alt" app:cornerRadius="12dp" app:strokeWidth="0dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" app:cardBackgroundColor="@color/surface_card" app:cardCornerRadius="24dp" app:cardElevation="4dp" app:strokeColor="@color/surface_outline" app:strokeWidth="1dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/overlay_prompt_section_label" android:textColor="@color/text_primary" android:textSize="16sp" android:textStyle="bold" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/overlay_prompt_section_hint" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/reset_overlay_prompt_button" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="12dp" android:text="@string/reset_overlay_prompt_button" android:textAllCaps="false" android:textColor="@color/text_inverse" app:backgroundTint="@color/brand_primary" app:cornerRadius="12dp" />
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="16dp" android:background="@color/surface_outline" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/privacy_policy_label" android:textColor="@color/text_primary" android:textSize="16sp" android:textStyle="bold" />
+                <LinearLayout android:id="@+id/overlay_prompt_section" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/overlay_prompt_section_label" android:textColor="@color/text_primary" android:textSize="16sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/overlay_prompt_section_hint" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/overlay_prompt_section_hint" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/reset_overlay_prompt_button" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="12dp" android:text="@string/reset_overlay_prompt_button" android:textAllCaps="false" android:textColor="@color/text_inverse" app:backgroundTint="@color/brand_primary" app:cornerRadius="12dp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/notification_permission_button" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="8dp" android:text="@string/notification_permission_button" android:textAllCaps="false" android:textColor="@color/text_inverse" app:backgroundTint="@color/brand_primary" app:cornerRadius="12dp" />
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="16dp" android:layout_marginBottom="16dp" android:background="@color/surface_outline" />
+                </LinearLayout>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/privacy_policy_label" android:textColor="@color/text_primary" android:textSize="16sp" android:textStyle="bold" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/privacy_policy_hint" android:textColor="@color/text_secondary" android:textSize="12sp" />
                 <com.google.android.material.button.MaterialButton android:id="@+id/privacy_policy_button" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="12dp" android:text="@string/privacy_policy_button" android:textAllCaps="false" android:textColor="@color/brand_primary" app:backgroundTint="@color/surface_card_alt" app:cornerRadius="12dp" app:strokeWidth="0dp" />
             </LinearLayout>

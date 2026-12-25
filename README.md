@@ -8,7 +8,8 @@
 - 浮窗可在展開與收合狀態間切換，並可拖曳到方便的位置。
 - 輸入 7 碼載具號碼後自動補上開頭的 `/`。
 - 可調整展開狀態的透明度，並自訂關閉按鈕行為。
-- 提供 3x1 至 5x1 可調整大小的桌面小工具。
+- 桌面小工具可橫向及縱向調整，支援 4×1 到 6×4 等版型，實際格數取決於桌面配置。
+- 可用單張照片或省電輪播作為小工具背景，並自訂載具卡的位置、大小與照片的點擊動作。
 - 小工具點擊可選擇開啟浮窗、將完整載具號碼複製到剪貼簿並顯示 Toast，或從已安裝的 App 中選擇要開啟的 App。
 - 條碼由 ZXing 產生，浮窗與小工具共用相同的條碼生成邏輯。
 
@@ -19,6 +20,7 @@
 3. 在 App 首頁輸入 7 碼手機條碼，並允許「在其他應用程式上層顯示」。
 4. 點擊「啟動浮動視窗」，即可在其他 App 上方快速使用條碼。
 5. 若要從桌面快速使用，可加入「漂浮載具」小工具，再於設定中選擇點擊動作。
+6. 從「桌面小工具 → 照片與版面」選擇照片和尺寸預覽，完成後按「套用」更新所有小工具。
 
 ## 權限說明
 
@@ -34,19 +36,21 @@ App 不需要網路、定位、相機、麥克風、聯絡人或電話等權限�
 - Android API 26 以上；compileSdk 36、targetSdk 36
 - JDK 21、Gradle Wrapper 9.6.1、AGP 9.4.1（內建 Kotlin，KGP / stdlib 2.4.20）
 - SharedPreferences 儲存載具號碼、浮窗位置、透明度與使用者偏好
-- ZXing Core 與 JourneyApps ZXing Android Embedded 產生條碼
+- ZXing Core 產生條碼，WorkManager 排程照片輪播
 
 ## 編譯與執行
 
-需求：Android Studio、JDK 17、Android SDK API 35。
+需求包含 Android Studio、JDK 21 和 Android SDK API 36。
 
 Windows PowerShell：
 
 ```powershell
-$env:JAVA_HOME='C:\Program Files\Java\jdk-21.0.11'
+$env:JAVA_HOME='C:\Program Files\Java\jdk-21.0.10'
 .\gradlew.bat assembleDebug
 .\gradlew.bat installDebug
 ```
+
+請依本機安裝路徑調整上例。使用 Android Studio 產生簽署版時，請將專案的 Gradle JDK 設為 JDK 21。
 
 ## 授權
 

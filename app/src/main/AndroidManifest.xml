@@ -26,12 +26,25 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
 
         <activity
             android:name=".WidgetCopyActivity"
             android:theme="@style/TransparentTheme"
             android:taskAffinity="com.rsps1008.floatingcarrier.widgetcopy"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:exported="false" />
+
+        <activity android:name=".WidgetPhotoActivity" android:exported="false" />
+        <activity
+            android:name=".WidgetBackgroundAppActivity"
+            android:theme="@style/TransparentTheme"
+            android:taskAffinity="com.rsps1008.floatingcarrier.widgetapp"
             android:excludeFromRecents="true"
             android:noHistory="true"
             android:exported="false" />

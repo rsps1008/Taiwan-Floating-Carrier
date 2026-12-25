@@ -8,7 +8,7 @@ import com.google.zxing.common.BitMatrix
 
 object CarrierBarcodeGenerator {
 
-    fun generate(content: String, width: Int, height: Int): Bitmap? {
+    fun generate(content: String, width: Int, height: Int, quietModules: Int = 0): Bitmap? {
         if (content.isBlank() || width <= 0 || height <= 0) return null
 
         return try {
@@ -43,21 +43,26 @@ object CarrierBarcodeGenerator {
             }
 
             val croppedWidth = endX - startX + 1
-            val whiteBorderWidth = (croppedWidth * 0.03).toInt().coerceAtLeast(4)
+            var narrowest = croppedWidth
+            var runStart = startX
+            for (x in startX + 1..endX) {
+                if (bitMatrix.get(x, 0) != bitMatrix.get(x - 1, 0)) {
+                    narrowest = minOf(narrowest, x - runStart)
+                    runStart = x
+                }
+            }
+            val whiteBorderWidth = maxOf((croppedWidth * 0.03).toInt(), 4,
+                quietModules * minOf(narrowest, endX - runStart + 1))
             val finalWidth = croppedWidth + whiteBorderWidth * 2
 
             val bitmap = Bitmap.createBitmap(finalWidth, height, Bitmap.Config.ARGB_8888)
             bitmap.eraseColor(Color.WHITE)
 
+            val row = IntArray(finalWidth) { Color.WHITE }
             for (x in 0 until croppedWidth) {
-                for (y in 0 until height) {
-                    bitmap.setPixel(
-                        x + whiteBorderWidth,
-                        y,
-                        if (bitMatrix.get(x + startX, y)) Color.BLACK else Color.WHITE
-                    )
-                }
+                if (bitMatrix.get(x + startX, 0)) row[x + whiteBorderWidth] = Color.BLACK
             }
+            for (y in 0 until height) bitmap.setPixels(row, 0, finalWidth, 0, y, finalWidth, 1)
             bitmap
         } catch (e: Exception) {
             e.printStackTrace()

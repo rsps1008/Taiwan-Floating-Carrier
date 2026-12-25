@@ -1,0 +1,21 @@
+<resources>
+    <string name="widget_photo_editor_title">照片與版面</string>
+    <string name="widget_photo_bg_description">照片背景</string>
+    <string name="widget_photo_plain">純載具</string>
+    <string name="widget_photo_single">單張照片</string>
+    <string name="widget_photo_back">返回</string>
+    <string name="widget_photo_apply">套用</string>
+    <string name="widget_photo_preview">桌面預覽</string>
+    <string name="widget_photo_preview_size">預覽尺寸</string>
+    <string name="widget_photo_apply_hint">套用後會更新所有桌面小工具</string>
+    <string name="widget_photo_entry">%1$s · %2$s</string>
+    <string name="widget_photo_slideshow_summary">%1$d 張輪播 · %2$s</string>
+    <string-array name="widget_photo_intervals">
+        <item>15 分鐘</item><item>30 分鐘</item><item>1 小時</item>
+        <item>3 小時</item><item>6 小時</item><item>12 小時</item><item>每天</item>
+    </string-array>
+    <string-array name="widget_photo_taps">
+        <item>自動</item><item>下一張照片</item><item>開啟漂浮視窗</item>
+        <item>複製載具號碼</item><item>開啟指定的 App</item><item>無動作</item>
+    </string-array>
+</resources>

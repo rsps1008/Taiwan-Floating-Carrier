@@ -16,10 +16,8 @@
     <string name="startup_action_hint">第一次開啟 APP 會先顯示設定頁面；之後可以選擇要直接開啟漂浮載具，或繼續顯示設定頁面。</string>
     <string name="startup_action_open_settings">開啟設定頁面</string>
     <string name="startup_action_open_floating">開啟漂浮載具</string>
-    <string name="close_action_label">關閉按鈕動作</string>
-    <string name="close_action_hint">決定浮動視窗右上角按鈕要關閉浮窗或結束 App。</string>
-    <string name="close_action_close_floating">關閉懸浮視窗</string>
-    <string name="close_action_close_app">關閉整個 APP</string>
+    <string name="shortcut_open_settings_short">設定主頁</string>
+    <string name="shortcut_open_settings_long">開啟設定主頁</string>
     <string name="vehicle_short_hint">不符合載具長度，還差 %1$d 碼。</string>
     <string name="vehicle_applied_hint">已儲存載具號碼</string>
     <string name="floating_title">載具條碼</string>
@@ -36,6 +34,9 @@
     <string name="reset_overlay_prompt_button">重設權限提醒</string>
     <string name="overlay_prompt_section_label">權限提醒</string>
     <string name="overlay_prompt_section_hint">如果你曾經選擇不再提醒，這裡可以重新開啟提示視窗。</string>
+    <string name="notification_permission_section_hint">尚未取得通知權限，前景服務通知可能無法正常顯示。</string>
+    <string name="both_permissions_section_hint">尚未取得重疊顯示或通知權限，請於下方重新開啟提醒或前往設定授權。</string>
+    <string name="notification_permission_button">前往通知權限設定</string>
     <string name="widget_click_label">桌面小工具</string>
     <string name="widget_click_hint">設定顯示內容，以及點擊小工具後要執行的動作。</string>
     <string name="widget_click_open_app">開啟漂浮視窗</string>
@@ -49,6 +50,12 @@
     <string name="widget_target_app_icon_description">指定 App 圖示</string>
     <string name="widget_tap_action_label">點擊小工具時</string>
     <string name="widget_click_copy_carrier">複製載具號碼</string>
+    <string name="widget_photo_tap_label">點擊圖片時</string>
+    <string name="widget_photo_tap_auto">自動</string>
+    <string name="widget_photo_tap_auto_next">自動（下一張）</string>
+    <string name="widget_photo_tap_auto_carrier">自動（沿用條碼）</string>
+    <string name="widget_photo_tap_next">下一張照片</string>
+    <string name="widget_photo_tap_none">無動作</string>
     <string name="widget_copy_success">已複製載具號碼到剪貼簿</string>
     <string name="widget_copy_empty">尚未設定載具號碼，無法複製</string>
     <string name="widget_feedback_channel_name">小工具回饋通知</string>
