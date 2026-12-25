@@ -103,6 +103,7 @@ class CarrierWidgetProvider : AppWidgetProvider() {
                             createShowFloatingPendingIntent(context)
                         }
                     }
+                    CarrierPrefs.VALUE_WIDGET_CLICK_NONE -> null
                     else -> {
                         createShowFloatingPendingIntent(context)
                     }

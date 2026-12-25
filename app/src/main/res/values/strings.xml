@@ -51,6 +51,7 @@
     <string name="widget_tap_action_label">點擊小工具時</string>
     <string name="widget_click_copy_carrier">複製載具號碼</string>
     <string name="widget_photo_tap_label">點擊圖片時</string>
+    <string name="widget_photo_tap_inactive">目前未啟用</string>
     <string name="widget_photo_tap_auto">自動</string>
     <string name="widget_photo_tap_auto_next">自動（下一張）</string>
     <string name="widget_photo_tap_auto_carrier">自動（沿用條碼）</string>

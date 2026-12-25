@@ -17,6 +17,7 @@ object CarrierPrefs {
     const val VALUE_WIDGET_CLICK_OPEN_APP = "open_app"
     const val VALUE_WIDGET_CLICK_OPEN_SELECTED_APP = "open_selected_app"
     const val VALUE_WIDGET_CLICK_COPY_CARRIER = "copy_carrier"
+    const val VALUE_WIDGET_CLICK_NONE = "none"
     const val VALUE_STARTUP_OPEN_SETTINGS = "open_settings"
     const val VALUE_STARTUP_OPEN_FLOATING = "open_floating"
 }

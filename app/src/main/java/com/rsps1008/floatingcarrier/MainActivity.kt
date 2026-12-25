@@ -142,7 +142,6 @@ class MainActivity : AppCompatActivity() {
         val opacitySeekBar = findViewById<SeekBar>(R.id.opacity_seekbar)
         val opacityValueText = findViewById<TextView>(R.id.opacity_value_text)
         val widgetClickGroup = findViewById<RadioGroup>(R.id.widget_click_group)
-        val widgetClickOpenSelectedApp = findViewById<View>(R.id.widget_click_open_selected_app)
         val widgetTargetButton = findViewById<Button>(R.id.widget_target_app_button)
         val widgetShowCarrierNumberSwitch =
             findViewById<SwitchCompat>(R.id.widget_show_carrier_number_switch)
@@ -164,7 +163,7 @@ class MainActivity : AppCompatActivity() {
             CarrierPrefs.KEY_WIDGET_CLICK_ACTION,
             CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_FLOATING
         )
-        val savedWidgetTargetPackage = sharedPref.getString(
+        var savedWidgetTargetPackage = sharedPref.getString(
             CarrierPrefs.KEY_WIDGET_TARGET_PACKAGE,
             null
         )
@@ -182,25 +181,24 @@ class MainActivity : AppCompatActivity() {
             CarrierPrefs.KEY_WIDGET_SHOW_TARGET_APP_ICON,
             false
         )
+        if ((savedWidgetShowTargetAppIcon ||
+                savedWidgetClickAction == CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_SELECTED_APP) &&
+            savedWidgetTargetPackage.isNullOrBlank()
+        ) {
+            savedWidgetTargetPackage = packageName
+            sharedPref.edit()
+                .putString(CarrierPrefs.KEY_WIDGET_TARGET_PACKAGE, packageName)
+                .apply()
+        }
         widgetShowTargetAppIconSwitch.isChecked = savedWidgetShowTargetAppIcon
         opacitySeekBar.progress = ((savedOpacity.coerceIn(50, 100) - 50) / 10)
         opacityValueText.text = "${savedOpacity.coerceIn(50, 100)}%"
         when (savedWidgetClickAction) {
             CarrierPrefs.VALUE_WIDGET_CLICK_COPY_CARRIER -> widgetClickGroup.check(R.id.widget_click_copy_carrier)
             CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_SELECTED_APP -> widgetClickGroup.check(R.id.widget_click_open_selected_app)
+            CarrierPrefs.VALUE_WIDGET_CLICK_NONE -> widgetClickGroup.check(R.id.widget_click_none)
             else -> widgetClickGroup.check(R.id.widget_click_open_app)
         }
-        if (savedWidgetShowTargetAppIcon && savedWidgetClickAction == CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_SELECTED_APP) {
-            widgetClickGroup.check(R.id.widget_click_open_app)
-            sharedPref.edit()
-                .putString(
-                    CarrierPrefs.KEY_WIDGET_CLICK_ACTION,
-                    CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_FLOATING
-                )
-                .apply()
-        }
-        widgetClickOpenSelectedApp.visibility =
-            if (savedWidgetShowTargetAppIcon) View.GONE else View.VISIBLE
         updateWidgetTargetButton(widgetTargetButton, savedWidgetTargetPackage)
         widgetTargetButton.visibility =
             if (savedWidgetShowTargetAppIcon || savedWidgetClickAction == CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_SELECTED_APP) {
@@ -305,11 +303,18 @@ class MainActivity : AppCompatActivity() {
             val selectedAction = when (checkedId) {
                 R.id.widget_click_copy_carrier -> CarrierPrefs.VALUE_WIDGET_CLICK_COPY_CARRIER
                 R.id.widget_click_open_selected_app -> CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_SELECTED_APP
+                R.id.widget_click_none -> CarrierPrefs.VALUE_WIDGET_CLICK_NONE
                 else -> CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_FLOATING
             }
-            sharedPref.edit()
+            val editor = sharedPref.edit()
                 .putString(CarrierPrefs.KEY_WIDGET_CLICK_ACTION, selectedAction)
-                .apply()
+            if (selectedAction == CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_SELECTED_APP &&
+                sharedPref.getString(CarrierPrefs.KEY_WIDGET_TARGET_PACKAGE, null).isNullOrBlank()
+            ) {
+                editor.putString(CarrierPrefs.KEY_WIDGET_TARGET_PACKAGE, packageName)
+                updateWidgetTargetButton(widgetTargetButton, packageName)
+            }
+            editor.apply()
             CarrierWidgetProvider.updateAllWidgets(this)
             widgetTargetButton.visibility =
                 if (widgetShowTargetAppIconSwitch.isChecked || selectedAction == CarrierPrefs.VALUE_WIDGET_CLICK_OPEN_SELECTED_APP) {
@@ -340,8 +345,14 @@ class MainActivity : AppCompatActivity() {
                 else -> PhotoTap.AUTO
             }
             val current = WidgetPhotoStore.settings(this)
-            val updated = current.copy(tap = selectedTap)
+            val targetPkg = if (selectedTap == PhotoTap.APP && current.targetPackage.isNullOrBlank()) {
+                packageName
+            } else {
+                current.targetPackage
+            }
+            val updated = current.copy(tap = selectedTap, targetPackage = targetPkg)
             WidgetPhotoStore.save(this, updated, WidgetPhotoStore.current(this))
+            updateWidgetTargetButton(widgetPhotoTargetButton, targetPkg)
             CarrierWidgetProvider.updateAllWidgets(this)
             widgetPhotoTargetButton.visibility =
                 if (selectedTap == PhotoTap.APP) View.VISIBLE else View.GONE
@@ -367,14 +378,16 @@ class MainActivity : AppCompatActivity() {
         }
 
         widgetShowTargetAppIconSwitch.setOnCheckedChangeListener { _, isChecked ->
-            sharedPref.edit()
+            val editor = sharedPref.edit()
                 .putBoolean(CarrierPrefs.KEY_WIDGET_SHOW_TARGET_APP_ICON, isChecked)
-                .apply()
-            CarrierWidgetProvider.updateAllWidgets(this)
-            widgetClickOpenSelectedApp.visibility = if (isChecked) View.GONE else View.VISIBLE
-            if (isChecked && widgetClickGroup.checkedRadioButtonId == R.id.widget_click_open_selected_app) {
-                widgetClickGroup.check(R.id.widget_click_open_app)
+            if (isChecked &&
+                sharedPref.getString(CarrierPrefs.KEY_WIDGET_TARGET_PACKAGE, null).isNullOrBlank()
+            ) {
+                editor.putString(CarrierPrefs.KEY_WIDGET_TARGET_PACKAGE, packageName)
+                updateWidgetTargetButton(widgetTargetButton, packageName)
             }
+            editor.apply()
+            CarrierWidgetProvider.updateAllWidgets(this)
             widgetTargetButton.visibility =
                 if (isChecked || widgetClickGroup.checkedRadioButtonId == R.id.widget_click_open_selected_app) {
                     View.VISIBLE
@@ -544,6 +557,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshWidgetPhotoTapControls(settings: WidgetPhotoSettings) {
         val tapGroup = findViewById<RadioGroup>(R.id.widget_photo_tap_group) ?: return
+        val hasActivePhoto = settings.visible &&
+            settings.photos.any { WidgetPhotoImages.exists(this, it.id) }
+        findViewById<View>(R.id.widget_photo_tap_inactive_text)?.visibility =
+            if (hasActivePhoto) View.GONE else View.VISIBLE
         val autoButton = findViewById<android.widget.RadioButton>(R.id.widget_photo_tap_auto)
         val nextButton = findViewById<View>(R.id.widget_photo_tap_next)
         val targetButton = findViewById<Button>(R.id.widget_photo_target_app_button)
@@ -568,7 +585,15 @@ class MainActivity : AppCompatActivity() {
             PhotoTap.AUTO -> tapGroup.check(R.id.widget_photo_tap_auto)
         }
         isUpdatingPhotoTapUi = false
-        updateWidgetTargetButton(targetButton, settings.targetPackage)
+        val targetPackage = if (effectiveTap == PhotoTap.APP && settings.targetPackage.isNullOrBlank()) {
+            val updated = settings.copy(tap = effectiveTap, targetPackage = packageName)
+            WidgetPhotoStore.save(this, updated, WidgetPhotoStore.current(this))
+            CarrierWidgetProvider.updateAllWidgets(this)
+            packageName
+        } else {
+            settings.targetPackage
+        }
+        updateWidgetTargetButton(targetButton, targetPackage)
         targetButton.visibility = if (effectiveTap == PhotoTap.APP) View.VISIBLE else View.GONE
     }
 
